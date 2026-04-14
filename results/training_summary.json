@@ -1,0 +1,171 @@
+{
+  "generated_at": "2026-04-13T11:40:15.845125+00:00",
+  "cutoff": "2026-01",
+  "dataset_summary": {
+    "rows": 7168,
+    "article_count": 112,
+    "month_count": 64
+  },
+  "models": [
+    {
+      "Model": "TweedieXGBoost",
+      "MAE": 27.50369425661037,
+      "RMSE": 135.93258282241626,
+      "R2": -0.8958927993426329,
+      "MAPE": 891.6938208123901,
+      "WMAPE": 1.3068742773752002,
+      "BeatsBaseline": true,
+      "TrainRows": 6944,
+      "TestRows": 224
+    },
+    {
+      "Model": "SeasonalNaive_baseline",
+      "MAE": 43.26145535714286,
+      "RMSE": 147.50749181633597,
+      "R2": -1.2325171108145212,
+      "MAPE": 2168.448735719152,
+      "WMAPE": 2.055625061876083,
+      "BeatsBaseline": null,
+      "TrainRows": 6944,
+      "TestRows": 224
+    },
+    {
+      "Model": "LightGBM",
+      "MAE": 142.47330179131671,
+      "RMSE": 1166.408344506582,
+      "R2": -138.59436104107894,
+      "MAPE": 11654.895930734827,
+      "WMAPE": 6.7698066880246435,
+      "BeatsBaseline": false,
+      "TrainRows": 6944,
+      "TestRows": 224
+    },
+    {
+      "Model": "ExtraTrees",
+      "MAE": 242.55417675595234,
+      "RMSE": 2037.895794083596,
+      "R2": -425.118692032776,
+      "MAPE": 21626.987361000087,
+      "WMAPE": 11.52528135001666,
+      "BeatsBaseline": false,
+      "TrainRows": 6944,
+      "TestRows": 224
+    }
+  ],
+  "best_model": {
+    "artifact_version": "2.0",
+    "created_at": "2026-04-13T11:40:11.840885+00:00",
+    "model_name": "TweedieXGBoost",
+    "features": [
+      "article_id",
+      "article_type",
+      "family_id",
+      "subfamily_id",
+      "unit",
+      "qty_sold",
+      "sell_price",
+      "reduction_filled",
+      "stock_calc",
+      "month_num",
+      "year",
+      "quarter",
+      "month_sin",
+      "month_cos",
+      "qty_lag_1",
+      "qty_lag_2",
+      "qty_lag_3",
+      "qty_lag_6",
+      "qty_lag_12",
+      "rolling_mean_3m",
+      "rolling_mean_6m",
+      "rolling_std_3m",
+      "rolling_max_3m",
+      "recent_sum_3m",
+      "recent_sum_6m",
+      "pct_active_12m",
+      "zero_run_length",
+      "months_since_last_sale",
+      "avg_positive_qty_12m",
+      "same_month_mean_2y",
+      "trend_ratio",
+      "demand_momentum",
+      "is_intermittent",
+      "history_len",
+      "sell_price_log",
+      "has_reduction",
+      "promo_intensity_3m",
+      "stock_log",
+      "stock_cover_ratio"
+    ],
+    "best_params": {
+      "learning_rate": 0.03,
+      "max_depth": 6,
+      "n_estimators": 400,
+      "tweedie_variance_power": 1.85
+    },
+    "metrics": {
+      "MAE": 27.50369425661037,
+      "RMSE": 135.93258282241626,
+      "R2": -0.8958927993426329,
+      "MAPE": 891.6938208123901,
+      "WMAPE": 1.3068742773752002
+    },
+    "train_size": 6944,
+    "test_size": 224,
+    "cutoff": "2026-01",
+    "training_window": {
+      "cutoff": "2026-01",
+      "train_start": "2020-11",
+      "train_end": "2025-12",
+      "test_start": "2026-01",
+      "test_end": "2026-02"
+    },
+    "dataset_summary": {
+      "rows": 7168,
+      "article_count": 112,
+      "month_count": 64
+    },
+    "metadata": {
+      "forecast_strategy": "TweedieXGBoost",
+      "feature_version": "intermittent-demand-v3",
+      "chronos": {
+        "enabled": false,
+        "requested": false,
+        "available": false,
+        "model_id": "amazon/chronos-bolt-small",
+        "device_map": "cpu",
+        "num_samples": 20,
+        "active_blend_weight": 0.35,
+        "intermittent_blend_weight": 0.2
+      },
+      "baseline_wmape": 2.055625061876083,
+      "beats_baseline": true
+    }
+  },
+  "walk_forward": [
+    {
+      "target_month": "2025-12",
+      "MAE": 372.28592140936286,
+      "WMAPE": 0.945681050484293,
+      "Bias": -361.4029907238494,
+      "baseline_WMAPE": 1.0048218457053635,
+      "beats_baseline": true
+    },
+    {
+      "target_month": "2026-01",
+      "MAE": 262.3751965118293,
+      "WMAPE": 1.00692235499993,
+      "Bias": -179.0834588957276,
+      "baseline_WMAPE": 1.1283580043473014,
+      "beats_baseline": true
+    },
+    {
+      "target_month": "2026-02",
+      "MAE": 27.522772726068066,
+      "WMAPE": 1.8840038281080933,
+      "Bias": 3.339865736550549,
+      "baseline_WMAPE": 3.0298990917631423,
+      "beats_baseline": true
+    }
+  ]
+}

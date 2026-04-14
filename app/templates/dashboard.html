@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Stock Optimizer{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="flex-center gap-12">
+    <div>
+      <h1 class="page-title">Dashboard ERP</h1>
+      <p class="page-subtitle">Vue d'ensemble — Prédictions &amp; stock en temps réel</p>
+    </div>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon" style="background:var(--blue-light)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+    </div>
+    <div class="kpi-value">{{ "%.0f"|format(kpis.articles_predits) }}</div>
+    <div class="kpi-label">Articles prédits</div>
+    <div class="kpi-trend trend-up">Actif</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon" style="background:var(--green-light)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+    <div class="kpi-value">{{ "%.0f"|format(kpis.demande_totale_predite) }}</div>
+    <div class="kpi-label">Demande totale prédite</div>
+    <div class="kpi-trend trend-up">M+1</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon" style="background:var(--orange-light)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#d4a004" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+      </svg>
+    </div>
+    <div class="kpi-value">{{ "%.0f"|format(kpis.articles_a_commander) }}</div>
+    <div class="kpi-label">Articles à commander</div>
+    <div class="kpi-trend trend-warn">Urgent</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon" style="background:var(--purple-light)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <line x1="8" y1="21" x2="16" y2="21"/>
+        <line x1="12" y1="17" x2="12" y2="21"/>
+      </svg>
+    </div>
+    <div class="kpi-value">{{ "%.0f"|format(kpis.quantite_totale_a_commander) }}</div>
+    <div class="kpi-label">Qté totale à commander</div>
+    <div class="kpi-trend trend-up">EOQ</div>
+  </div>
+</div>
+
+<!-- Graphiques -->
+<div class="grid-3-1">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Répartition ABC</div>
+        <div class="card-subtitle">Classification des articles par valeur cumulée</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <canvas id="abcChart" height="160"></canvas>
+      <div class="separator"></div>
+      <div style="display:flex;gap:16px">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500)">
+          <span style="width:10px;height:10px;background:var(--red);border-radius:2px;display:inline-block"></span>
+          Classe A — Haute valeur
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500)">
+          <span style="width:10px;height:10px;background:var(--orange);border-radius:2px;display:inline-block"></span>
+          Classe B
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500)">
+          <span style="width:10px;height:10px;background:var(--green);border-radius:2px;display:inline-block"></span>
+          Classe C
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Alertes réapprovisionnement</div>
+    </div>
+    <div class="card-body-sm">
+      {% if alerts %}
+        {% for alert in alerts %}
+          <div class="alert alert-danger" style="margin-bottom:8px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            {{ alert }}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="alert alert-success">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Aucune alerte critique — tous les stocks sont suffisants.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const abcCtx = document.getElementById('abcChart');
+  if (abcCtx) {
+    new Chart(abcCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Classe A', 'Classe B', 'Classe C'],
+        datasets: [{
+          label: 'Nombre d\'articles',
+          data: [{{ abc_counts.A }}, {{ abc_counts.B }}, {{ abc_counts.C }}],
+          backgroundColor: ['#FFEEF3', '#FFF8DD', '#DFFFEA'],
+          borderColor: ['#F8285A', '#F6C000', '#17C653'],
+          borderWidth: 2,
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ` ${ctx.raw} articles` } }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#F1F1F4' },
+            ticks: { font: { family: 'Inter', size: 11 }, color: '#99A1B7' }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#4B5675' }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

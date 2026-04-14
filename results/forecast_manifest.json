@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-04-14T08:44:42.640468+00:00",
+  "pipeline": "forecast",
+  "outputs": {
+    "predictions": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\results\\predictions_2026-04.csv",
+    "abc": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\results\\abc_classification.csv",
+    "article_status": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\results\\article_status.csv",
+    "stock": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\results\\stock_recommendations.csv",
+    "suppliers": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\results\\supplier_recommendations.csv",
+    "stock_enriched": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\results\\stock_recommendations_enriched.csv"
+  }
+}

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+pytest-cache-files-*/
+.mypy_cache/
+.coverage
+
+models/*.pkl
+results/*.csv
+figures/*.png
+logs/*.log
+data/*.csv
+
+.env

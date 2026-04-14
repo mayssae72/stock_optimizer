@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Stock — Stock Optimizer{% endblock %}
+{% block breadcrumb %}Optimisation Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="flex-center gap-12">
+    <div style="flex:1">
+      <h1 class="page-title">Optimisation Stock</h1>
+      <p class="page-subtitle">EOQ, points de commande et décisions de réapprovisionnement</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <span class="badge badge-danger" style="font-size:12px;padding:6px 14px">
+        {{ to_order_count }} articles à commander
+      </span>
+      <span class="badge badge-primary" style="font-size:12px;padding:6px 14px">
+        Qté totale : {{ "%.0f"|format(total_qty_order) }}
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Graphique stock vs reorder -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Stock actuel vs Point de commande</div>
+      <div class="card-subtitle">Top 15 articles — comparaison stock disponible / seuil de réapprovisionnement</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <canvas id="stockChart" height="100"></canvas>
+    <div class="separator"></div>
+    <div style="display:flex;gap:20px">
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500)">
+        <span style="width:12px;height:12px;background:var(--blue);border-radius:2px;display:inline-block"></span>
+        Stock actuel
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500)">
+        <span style="width:12px;height:12px;background:rgba(248,40,90,0.6);border-radius:2px;display:inline-block"></span>
+        Point de commande
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tableau stock -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Décisions de réapprovisionnement</div>
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="filterTable('all',this)">Tous</button>
+      <button class="tab-btn" onclick="filterTable('COMMANDER',this)">À commander</button>
+      <button class="tab-btn" onclick="filterTable('OK',this)">En stock</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Article</th>
+          <th>ABC</th>
+          <th>Stock actuel</th>
+          <th>Demande prédite</th>
+          <th>Point de commande</th>
+          <th>EOQ</th>
+          <th>Qté à commander</th>
+          <th>Décision</th>
+        </tr>
+      </thead>
+      <tbody id="stock-table-body">
+        {% for row in rows %}
+        <tr class="{% if row.decision == 'COMMANDER' %}row-warn{% endif %}" data-decision="{{ row.decision }}">
+          <td class="fw-semibold" style="color:var(--gray-900)">{{ row.article_id }}</td>
+          <td>
+            <span class="badge-abc-{{ row.abc_class }}">{{ row.abc_class }}</span>
+          </td>
+          <td>{{ "%.2f"|format(row.stock_actuel|float) }}</td>
+          <td style="color:var(--blue);font-weight:600">{{ "%.2f"|format(row.qty_predicted|float) }}</td>
+          <td>{{ "%.2f"|format(row.reorder_point|float) }}</td>
+          <td style="color:var(--purple);font-weight:600">{{ "%.0f"|format(row.EOQ|float) }}</td>
+          <td class="fw-bold">
+            {% if row.qty_to_order and row.qty_to_order|float > 0 %}
+              <span style="color:var(--red)">{{ "%.0f"|format(row.qty_to_order|float) }}</span>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if row.decision == 'COMMANDER' %}
+              <span class="badge badge-warning">COMMANDER</span>
+            {% else %}
+              <span class="badge badge-success">OK</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const labels = {{ chart_labels|tojson }};
+  const stockValues = {{ chart_stock|tojson }};
+  const reorderValues = {{ chart_reorder|tojson }};
+  const ctx = document.getElementById('stockChart');
+  if (ctx && labels.length) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Stock actuel',
+            data: stockValues,
+            backgroundColor: 'rgba(27,132,255,0.7)',
+            borderColor: '#1B84FF',
+            borderWidth: 1.5,
+            borderRadius: 5,
+          },
+          {
+            label: 'Point de commande',
+            data: reorderValues,
+            backgroundColor: 'rgba(248,40,90,0.45)',
+            borderColor: '#F8285A',
+            borderWidth: 1.5,
+            borderRadius: 5,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { font: { family: 'Inter', size: 12 }, usePointStyle: true, padding: 16 }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#F1F1F4' },
+            ticks: { font: { family: 'Inter', size: 11 }, color: '#99A1B7' }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: 'Inter', size: 10 }, color: '#99A1B7', maxRotation: 45 }
+          }
+        }
+      }
+    });
+  }
+
+  function filterTable(filter, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#stock-table-body tr').forEach(row => {
+      if (filter === 'all') {
+        row.style.display = '';
+      } else {
+        row.style.display = row.dataset.decision === filter ? '' : 'none';
+      }
+    });
+  }
+</script>
+{% endblock %}

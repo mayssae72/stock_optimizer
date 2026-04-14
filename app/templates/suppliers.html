@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Fournisseurs — Stock Optimizer{% endblock %}
+{% block breadcrumb %}Fournisseurs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Recommandations Fournisseurs</h1>
+  <p class="page-subtitle">Scoring multicritère — Prix · Délai de livraison · Taux de service</p>
+</div>
+
+<!-- Tableau recommandations -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Fournisseur recommandé par article</div>
+      <div class="card-subtitle">Classement basé sur le score de confiance pondéré</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Article</th>
+          <th>Fournisseur recommandé</th>
+          <th>Score de confiance</th>
+          <th>Niveau</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in recommendations %}
+        <tr>
+          <td class="fw-semibold" style="color:var(--gray-900)">{{ row.article_id }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue)">
+                {{ row.fournisseur_recommande[:2]|upper }}
+              </div>
+              <span class="fw-semibold">{{ row.fournisseur_recommande }}</span>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="progress" style="width:80px">
+                <div class="progress-bar" style="width:{{ (row.score_confiance|float * 100)|round|int }}%;background:{% if row.score_confiance|float >= 0.8 %}var(--green){% elif row.score_confiance|float >= 0.6 %}var(--orange){% else %}var(--red){% endif %}"></div>
+              </div>
+              <span class="fw-semibold" style="font-size:12px;color:var(--gray-900)">{{ "%.4f"|format(row.score_confiance|float) }}</span>
+            </div>
+          </td>
+          <td>
+            {% if row.score_confiance|float >= 0.8 %}
+              <span class="badge badge-success">Excellent</span>
+            {% elif row.score_confiance|float >= 0.6 %}
+              <span class="badge badge-warning">Acceptable</span>
+            {% else %}
+              <span class="badge badge-danger">Faible</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Comparatif multicritère -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Comparatif multicritère</div>
+      {% if has_offer_file %}
+        <div class="card-subtitle">Source : <code>{{ offer_file }}</code></div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if has_offer_file %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Article</th>
+          <th>Fournisseur</th>
+          <th>Prix unitaire</th>
+          <th>Délai (j)</th>
+          <th>Taux service</th>
+          <th>Score confiance</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in scored_offers %}
+        <tr>
+          <td class="fw-semibold" style="color:var(--gray-900)">{{ row.article_id }}</td>
+          <td>{{ row.supplier_id }}</td>
+          <td class="fw-semibold">{{ "%.2f"|format(row.unit_price|float) }} €</td>
+          <td>
+            <span style="color:{% if row.lead_time_days|float <= 7 %}var(--green){% elif row.lead_time_days|float <= 14 %}var(--orange){% else %}var(--red){% endif %}">
+              {{ "%.0f"|format(row.lead_time_days|float) }} j
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="progress" style="width:60px">
+                <div class="progress-bar" style="width:{{ (row.service_rate|float * 100)|round|int }}%;background:{% if row.service_rate|float >= 0.95 %}var(--green){% elif row.service_rate|float >= 0.85 %}var(--orange){% else %}var(--red){% endif %}"></div>
+              </div>
+              <span style="font-size:11px;color:var(--gray-500)">{{ "%.0f"|format(row.service_rate|float * 100) }}%</span>
+            </div>
+          </td>
+          <td class="fw-bold" style="color:var(--blue)">{{ "%.4f"|format(row.score_confiance|float) }}</td>
+          <td>
+            {% if row.score_confiance|float >= 0.8 %}
+              <span class="badge badge-success">Recommandé</span>
+            {% elif row.score_confiance|float >= 0.6 %}
+              <span class="badge badge-warning">Alternatif</span>
+            {% else %}
+              <span class="badge badge-danger">Non recommandé</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body">
+    <div class="alert alert-info" style="margin-bottom:0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      Ajoutez le fichier <code>data/supplier_offers.csv</code> pour afficher le comparatif détaillé multicritère.
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Modèles IA — Stock Optimizer{% endblock %}
+{% block breadcrumb %}Modèles IA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Comparatif Modèles IA</h1>
+  <p class="page-subtitle">Évaluation des performances — MAE · RMSE · R² · MAPE · WMAPE</p>
+</div>
+
+<!-- Métriques globales -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Métriques globales</div>
+      <div class="card-subtitle">Comparaison de tous les modèles entraînés sur la période complète</div>
+    </div>
+    <span class="badge badge-primary">{{ model_rows|length }} modèles</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Modèle</th>
+          <th>MAE ↓</th>
+          <th>RMSE ↓</th>
+          <th>R² ↑</th>
+          <th>MAPE % ↓</th>
+          <th>WMAPE ↓</th>
+          <th>Rang</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in model_rows %}
+        <tr {% if loop.first %}style="background:var(--blue-light)"{% endif %}>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              {% if loop.first %}
+                <span style="width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block"></span>
+                <span class="fw-bold" style="color:var(--blue)">{{ row.Model }}</span>
+              {% else %}
+                <span style="width:8px;height:8px;border-radius:50%;background:var(--gray-300);display:inline-block"></span>
+                <span class="fw-semibold">{{ row.Model }}</span>
+              {% endif %}
+            </div>
+          </td>
+          <td class="{% if loop.first %}fw-bold{% endif %}">{{ "%.4f"|format(row.MAE|float) }}</td>
+          <td class="{% if loop.first %}fw-bold{% endif %}">{{ "%.4f"|format(row.RMSE|float) }}</td>
+          <td>
+            <span class="fw-bold" style="color:{% if row.R2|float >= 0.85 %}var(--green){% elif row.R2|float >= 0.70 %}var(--orange){% else %}var(--red){% endif %}">
+              {{ "%.4f"|format(row.R2|float) }}
+            </span>
+          </td>
+          <td class="{% if loop.first %}fw-bold{% endif %}">{{ "%.2f"|format(row.MAPE|float) }}</td>
+          <td class="{% if loop.first %}fw-bold{% endif %}">{{ "%.4f"|format(row.WMAPE|float) }}</td>
+          <td>
+            {% if loop.first %}
+              <span class="badge badge-success"># 1 Meilleur</span>
+            {% elif loop.index == 2 %}
+              <span class="badge badge-info"># {{ loop.index }}</span>
+            {% else %}
+              <span class="badge" style="background:var(--gray-200);color:var(--gray-500)"># {{ loop.index }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Walk-forward -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Walk-forward validation (3 mois)</div>
+      <div class="card-subtitle">Évaluation glissante sur les 3 derniers mois — simule les conditions réelles de prévision</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mois cible</th>
+          <th>MAE</th>
+          <th>WMAPE</th>
+          <th>Bias</th>
+          <th>Qualité</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in walk_rows %}
+        <tr>
+          <td class="fw-semibold" style="color:var(--gray-900)">{{ row.target_month }}</td>
+          <td>{{ "%.4f"|format(row.MAE|float) }}</td>
+          <td>{{ "%.4f"|format(row.WMAPE|float) }}</td>
+          <td>
+            <span style="color:{% if row.Bias|float > 0 %}var(--blue){% elif row.Bias|float < -0.05 %}var(--red){% else %}var(--green){% endif %};font-weight:600">
+              {% if row.Bias|float > 0 %}+{% endif %}{{ "%.4f"|format(row.Bias|float) }}
+            </span>
+          </td>
+          <td>
+            {% if row.WMAPE|float <= 0.08 %}
+              <span class="badge badge-success">Excellent</span>
+            {% elif row.WMAPE|float <= 0.12 %}
+              <span class="badge badge-warning">Acceptable</span>
+            {% else %}
+              <span class="badge badge-danger">À améliorer</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Légende métriques -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Guide de lecture des métriques</div>
+  </div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      <div style="padding:14px;background:var(--gray-100);border-radius:var(--radius-md)">
+        <div class="fw-bold" style="font-size:13px;margin-bottom:4px;color:var(--gray-900)">MAE — Erreur absolue moyenne</div>
+        <div class="text-muted" style="font-size:12px;line-height:1.5">Erreur moyenne en unités de la variable. Plus faible = meilleur.</div>
+      </div>
+      <div style="padding:14px;background:var(--gray-100);border-radius:var(--radius-md)">
+        <div class="fw-bold" style="font-size:13px;margin-bottom:4px;color:var(--gray-900)">R² — Coefficient de détermination</div>
+        <div class="text-muted" style="font-size:12px;line-height:1.5">Proportion de variance expliquée. Plus proche de 1.0 = meilleur.</div>
+      </div>
+      <div style="padding:14px;background:var(--gray-100);border-radius:var(--radius-md)">
+        <div class="fw-bold" style="font-size:13px;margin-bottom:4px;color:var(--gray-900)">WMAPE — MAPE pondéré</div>
+        <div class="text-muted" style="font-size:12px;line-height:1.5">Erreur relative pondérée par les volumes. Robuste aux articles rares.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

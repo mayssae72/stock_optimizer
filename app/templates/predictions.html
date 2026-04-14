@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Prédictions — Stock Optimizer{% endblock %}
+{% block breadcrumb %}Prédictions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="flex-center gap-12">
+    <div style="flex:1">
+      <h1 class="page-title">Prédictions M+1</h1>
+      <p class="page-subtitle">Prévisions de demande générées par le modèle IA</p>
+    </div>
+    <span class="badge badge-warning" style="font-size:12px;padding:5px 12px">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      {{ rare_count }} articles rares détectés
+    </span>
+  </div>
+</div>
+
+<!-- Chart article sélectionné -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Historique + prévision — {{ selected_article }}</div>
+      <div class="card-subtitle">Données historiques (trait plein) + prévision M+1 (pointillés)</div>
+    </div>
+    <span class="badge badge-primary">XGBoost</span>
+  </div>
+  <div class="card-body">
+    <canvas id="predChart" height="100"></canvas>
+  </div>
+</div>
+
+<!-- Tableau prédictions -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Tableau des prédictions</div>
+    <span class="badge badge-info">{{ predictions|length }} articles</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Article</th>
+          <th>Mois prédit</th>
+          <th>Qté prédite</th>
+          <th>Flag</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in predictions %}
+        <tr>
+          <td class="fw-semibold" style="color:var(--gray-900)">{{ row.article_id }}</td>
+          <td style="color:var(--gray-500)">{{ row.mois_predit }}</td>
+          <td class="fw-bold" style="color:var(--blue)">{{ "%.2f"|format(row.qty_predicted|float) }}</td>
+          <td>
+            {% if row.flag and row.flag != 'normal' and row.flag != '' %}
+              <span class="badge badge-warning">{{ row.flag }}</span>
+            {% else %}
+              <span class="badge badge-success">Normal</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const labels = {{ chart_labels|tojson }};
+  const values = {{ chart_values|tojson }};
+  const ctx = document.getElementById('predChart');
+  if (ctx && labels.length) {
+    const cutoff = labels.length - 1;
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Demande historique',
+            data: values.map((v,i) => i < cutoff ? v : null),
+            borderColor: '#1B84FF',
+            backgroundColor: 'rgba(27,132,255,0.08)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4,
+            pointBackgroundColor: '#fff',
+            pointBorderColor: '#1B84FF',
+            pointBorderWidth: 2,
+          },
+          {
+            label: 'Prévision M+1',
+            data: values.map((v,i) => i >= cutoff - 1 ? v : null),
+            borderColor: '#F8285A',
+            backgroundColor: 'rgba(248,40,90,0.06)',
+            fill: true,
+            borderDash: [6, 4],
+            tension: 0.3,
+            pointRadius: 5,
+            pointBackgroundColor: '#F8285A',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { font: { family: 'Inter', size: 12 }, usePointStyle: true, padding: 16 }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: false,
+            grid: { color: '#F1F1F4' },
+            ticks: { font: { family: 'Inter', size: 11 }, color: '#99A1B7' }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: 'Inter', size: 11 }, color: '#99A1B7' }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

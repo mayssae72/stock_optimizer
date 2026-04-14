@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-04-13T11:40:15.855010+00:00",
+  "pipeline": "training",
+  "outputs": {
+    "df_daily": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\data\\df_daily.csv",
+    "df_monthly": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\data\\df_monthly.csv",
+    "df_features": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\data\\df_features.csv",
+    "article_status": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\results\\article_status.csv",
+    "raw_stock": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\data\\raw_stock.csv",
+    "results": "C:\\Users\\hp\\Desktop\\production_version\\stock_optimizer\\results\\all_models_results.csv"
+  },
+  "cutoff": null
+}

@@ -1,0 +1,91 @@
+{
+  "generated_at": "2026-04-13T11:40:15.842610+00:00",
+  "artifact_version": "2.0",
+  "created_at": "2026-04-13T11:40:11.840885+00:00",
+  "model_name": "TweedieXGBoost",
+  "features": [
+    "article_id",
+    "article_type",
+    "family_id",
+    "subfamily_id",
+    "unit",
+    "qty_sold",
+    "sell_price",
+    "reduction_filled",
+    "stock_calc",
+    "month_num",
+    "year",
+    "quarter",
+    "month_sin",
+    "month_cos",
+    "qty_lag_1",
+    "qty_lag_2",
+    "qty_lag_3",
+    "qty_lag_6",
+    "qty_lag_12",
+    "rolling_mean_3m",
+    "rolling_mean_6m",
+    "rolling_std_3m",
+    "rolling_max_3m",
+    "recent_sum_3m",
+    "recent_sum_6m",
+    "pct_active_12m",
+    "zero_run_length",
+    "months_since_last_sale",
+    "avg_positive_qty_12m",
+    "same_month_mean_2y",
+    "trend_ratio",
+    "demand_momentum",
+    "is_intermittent",
+    "history_len",
+    "sell_price_log",
+    "has_reduction",
+    "promo_intensity_3m",
+    "stock_log",
+    "stock_cover_ratio"
+  ],
+  "best_params": {
+    "learning_rate": 0.03,
+    "max_depth": 6,
+    "n_estimators": 400,
+    "tweedie_variance_power": 1.85
+  },
+  "metrics": {
+    "MAE": 27.50369425661037,
+    "RMSE": 135.93258282241626,
+    "R2": -0.8958927993426329,
+    "MAPE": 891.6938208123901,
+    "WMAPE": 1.3068742773752002
+  },
+  "train_size": 6944,
+  "test_size": 224,
+  "cutoff": "2026-01",
+  "training_window": {
+    "cutoff": "2026-01",
+    "train_start": "2020-11",
+    "train_end": "2025-12",
+    "test_start": "2026-01",
+    "test_end": "2026-02"
+  },
+  "dataset_summary": {
+    "rows": 7168,
+    "article_count": 112,
+    "month_count": 64
+  },
+  "metadata": {
+    "forecast_strategy": "TweedieXGBoost",
+    "feature_version": "intermittent-demand-v3",
+    "chronos": {
+      "enabled": false,
+      "requested": false,
+      "available": false,
+      "model_id": "amazon/chronos-bolt-small",
+      "device_map": "cpu",
+      "num_samples": 20,
+      "active_blend_weight": 0.35,
+      "intermittent_blend_weight": 0.2
+    },
+    "baseline_wmape": 2.055625061876083,
+    "beats_baseline": true
+  }
+}
